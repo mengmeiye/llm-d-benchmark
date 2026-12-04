@@ -7,6 +7,7 @@ mount it). Extracted from the former standup step 05.
 
 from llmdbenchmark.executor.command import CommandExecutor
 from llmdbenchmark.executor.context import ExecutionContext
+from llmdbenchmark.utilities.kube_helpers import with_managed_by
 
 
 def create_preprocess_configmap(
@@ -38,7 +39,7 @@ def create_preprocess_configmap(
                     context.setup_yamls_dir()
                     / f"preprocesses-configmap-empty-{ns}.yaml"
                 )
-                yaml_path.write_text(result.stdout, encoding="utf-8")
+                yaml_path.write_text(with_managed_by(result.stdout), encoding="utf-8")
                 cmd.kube("apply", "-f", str(yaml_path))
         return
 
@@ -84,7 +85,7 @@ def create_preprocess_configmap(
         result = cmd.kube(*create_args)
         if result.success:
             yaml_path = context.setup_yamls_dir() / f"preprocesses-configmap-{ns}.yaml"
-            yaml_path.write_text(result.stdout, encoding="utf-8")
+            yaml_path.write_text(with_managed_by(result.stdout), encoding="utf-8")
             apply_result = cmd.kube("apply", "-f", str(yaml_path))
             if not apply_result.success:
                 context.logger.log_error(

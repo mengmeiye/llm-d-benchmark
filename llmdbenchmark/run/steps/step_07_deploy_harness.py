@@ -2002,6 +2002,7 @@ class DeployHarnessStep(Step):
             f"  namespace: {spec.harness_ns}\n"
             "  labels:\n"
             "    llmdbench.ai/purpose: harness-debug\n"
+            "    app.kubernetes.io/managed-by: llm-d-benchmark\n"
             "subjects:\n"
             "- kind: ServiceAccount\n"
             f"  name: {service_account}\n"

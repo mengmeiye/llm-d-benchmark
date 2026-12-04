@@ -155,6 +155,7 @@ metadata:
   labels:
     app: "{{ harness.podLabel }}"
     function: load_generator
+    app.kubernetes.io/managed-by: llm-d-benchmark
     llmdbench.ai/treatment: "{{ treatment_label_value | default('default') }}"
 {% if pod_role is defined and pod_role %}
     llmdbench.ai/role: "{{ pod_role }}"

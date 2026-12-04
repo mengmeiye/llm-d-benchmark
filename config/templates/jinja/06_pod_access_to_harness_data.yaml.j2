@@ -5,6 +5,7 @@ metadata:
   labels:
     app: {{ labels.app }}
     role: llm-d-benchmark-data-access
+    app.kubernetes.io/managed-by: llm-d-benchmark
   namespace: {{ namespace.name }}
 spec:
 {% if dataAccess.serviceAccount is defined and dataAccess.serviceAccount %}

@@ -54,7 +54,7 @@ oc get svc -n <NS> -l app.kubernetes.io/name=llm-d-infra -o jsonpath='{.items[0]
 # Typically: http://infra-llmdbench-inference-gateway-istio.<NS>.svc.cluster.local:80
 
 # Standalone -- get the standalone service URL
-oc get svc -n <NS> -l app.kubernetes.io/managed-by=llm-d-benchmark -o jsonpath='{.items[0].metadata.name}'
+oc get svc -n <NS> -l stood-up-via=standalone -o jsonpath='{.items[0].metadata.name}'
 # Typically: http://vllm-standalone-<model-id>.<NS>.svc.cluster.local:8000
 
 # OpenShift route (external access)
@@ -97,6 +97,22 @@ If a previous run left results on the PVC, collect them without re-running:
 ```bash
 llmdbenchmark --spec guides/optimized-baseline run -p <NS> -z
 ```
+
+### Labels on what a run leaves in the namespace
+
+Everything `run` creates in the namespace carries
+`app.kubernetes.io/managed-by=llm-d-benchmark`, so another tool that shares the
+namespace can tell it apart:
+
+- the harness pods (also labelled `app=llmdbench-harness-launcher,function=load_generator`);
+- the data-access pod, its Service and the workload PVC;
+- the `<harness>-profiles`, `llmdbench-harness-scripts` and
+  `llm-d-benchmark-preprocesses` ConfigMaps.
+
+The model download (`standup` step 04) labels its Job or DaemonSet, the model
+PVC and the context Secret the same way. The Namespace, the HuggingFace token
+Secret, and the ServiceAccount and RBAC objects are not labelled, because they
+may exist before llm-d-benchmark runs or be shared with other tools.
 
 ## CLI Flags
 

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from llmdbenchmark.executor.step import Step, StepResult, Phase
 from llmdbenchmark.executor.context import ExecutionContext
-from llmdbenchmark.utilities.kube_helpers import RUN_SUMMARY_SCRIPT
+from llmdbenchmark.utilities.kube_helpers import RUN_SUMMARY_SCRIPT, with_managed_by
 
 # ConfigMap name used by the harness pod template (20_harness_pod.yaml.j2).
 HARNESS_SCRIPTS_CONFIGMAP = "llmdbench-harness-scripts"
@@ -313,7 +313,7 @@ class CreateProfileConfigmapStep(Step):
                 f"Failed to generate ConfigMap '{name}' YAML: {result.stderr}"
             )
 
-        cm_yaml_path.write_text(result.stdout, encoding="utf-8")
+        cm_yaml_path.write_text(with_managed_by(result.stdout), encoding="utf-8")
 
         result = cmd.kube(
             "apply",

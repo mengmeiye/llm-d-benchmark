@@ -7,6 +7,7 @@ metadata:
   labels:
     app: {{ labels.app }}
     component: model-download
+    app.kubernetes.io/managed-by: llm-d-benchmark
 spec:
   selector:
     matchLabels:

@@ -4,6 +4,8 @@ kind: Job
 metadata:
   name: {{ downloadJob.name }}
   namespace: {{ namespace.name }}
+  labels:
+    app.kubernetes.io/managed-by: llm-d-benchmark
 spec:
   backoffLimit: {{ downloadJob.backoffLimit }}
   template:

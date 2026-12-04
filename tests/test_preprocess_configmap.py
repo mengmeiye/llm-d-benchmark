@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import yaml
+
 from llmdbenchmark.executor.command import CommandResult
 from llmdbenchmark.executor.context import ExecutionContext
 
@@ -47,6 +49,9 @@ def test_creates_configmap_in_each_namespace(tmp_path) -> None:
     # The rendered manifest lands under workspace/setup/yamls, one per ns.
     yamls = list((tmp_path / "setup" / "yamls").glob("preprocesses-configmap*"))
     assert len(yamls) == 2
+    for path in yamls:
+        labels = yaml.safe_load(path.read_text(encoding="utf-8"))["metadata"]["labels"]
+        assert labels == {"app.kubernetes.io/managed-by": "llm-d-benchmark"}
 
 
 def test_standup_step_04_creates_model_ns_configmap(tmp_path, monkeypatch) -> None:

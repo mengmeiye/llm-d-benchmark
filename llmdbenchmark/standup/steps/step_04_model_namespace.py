@@ -10,6 +10,7 @@ import yaml
 from llmdbenchmark.executor.step import Step, StepResult, Phase
 from llmdbenchmark.executor.context import ExecutionContext
 from llmdbenchmark.executor.command import CommandExecutor
+from llmdbenchmark.utilities.kube_helpers import with_managed_by
 from llmdbenchmark.utilities.preprocess_configmap import create_preprocess_configmap
 
 
@@ -483,7 +484,7 @@ class ModelNamespaceStep(Step):
             with tempfile.NamedTemporaryFile(
                 mode="w", suffix=".yaml", delete=False
             ) as tmp:
-                tmp.write(result.stdout)
+                tmp.write(with_managed_by(result.stdout))
                 tmp_path = tmp.name
             apply_result = cmd.kube("apply", "-f", tmp_path, check=False)
             Path(tmp_path).unlink(missing_ok=True)

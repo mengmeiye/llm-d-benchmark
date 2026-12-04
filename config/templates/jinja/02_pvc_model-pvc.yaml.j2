@@ -5,6 +5,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: {{ storage.modelPvc.name }}
   namespace: {{ namespace.name }}
+  labels:
+    app.kubernetes.io/managed-by: llm-d-benchmark
 spec:
   accessModes:
   {% for mode in storage.modelPvc.accessModes %}

@@ -67,6 +67,24 @@ def _template_values() -> dict[str, Any]:
     }
 
 
+def test_harness_pod_is_labelled_managed_by_llm_d_benchmark() -> None:
+    template_path = (
+        Path(__file__).resolve().parent.parent
+        / "config"
+        / "templates"
+        / "jinja"
+        / "20_harness_pod.yaml.j2"
+    )
+    rendered = DeployHarnessStep._render_template(
+        template_path.read_text(encoding="utf-8"), _template_values()
+    )
+    labels = yaml.safe_load(rendered)["metadata"]["labels"]
+
+    assert labels["app.kubernetes.io/managed-by"] == "llm-d-benchmark"
+    assert labels["app"] == "llmdbench-harness-launcher"
+    assert labels["function"] == "load_generator"
+
+
 def test_harness_pod_copies_configmap_scripts_before_launch() -> None:
     template_path = (
         Path(__file__).resolve().parent.parent

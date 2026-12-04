@@ -13,6 +13,8 @@ import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import yaml
+
 from llmdbenchmark.utilities.podstate import PodState
 from llmdbenchmark.utilities.podstate import CRASH_STATES as _CRASH_STATES
 
@@ -25,6 +27,28 @@ if TYPE_CHECKING:
 CRASH_STATES = _CRASH_STATES
 
 DATA_ACCESS_LABEL = "role=llm-d-benchmark-data-access"
+
+#: The label on what llm-d-benchmark creates, so another tool that shares the
+#: namespace (for example ``llmd teardown``) can tell those objects apart. The
+#: Jinja templates write the same pair.
+MANAGED_BY_LABEL = "app.kubernetes.io/managed-by"
+MANAGED_BY_VALUE = "llm-d-benchmark"
+
+
+def with_managed_by(manifest: str) -> str:
+    """Add llm-d-benchmark's managed-by label to one ``kubectl create
+    --dry-run=client -o yaml`` manifest. Anything that is not one object is
+    returned unchanged."""
+    document = yaml.safe_load(manifest) if manifest.strip() else None
+    if not isinstance(document, dict):
+        return manifest
+    metadata = document.setdefault("metadata", {})
+    metadata["labels"] = {
+        **(metadata.get("labels") or {}),
+        MANAGED_BY_LABEL: MANAGED_BY_VALUE,
+    }
+    return yaml.safe_dump(document, sort_keys=False, allow_unicode=True)
+
 
 #: Holds the exit code of a finished harness. Under --no-pvc the pod keeps
 #: sleeping after it, so its emptyDir stays reachable for collection.

@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 _STEP_PATH = (
     Path(__file__).resolve().parent.parent
     / "llmdbenchmark"
@@ -94,11 +96,12 @@ def test_kubectl_create_configmap_uses_server_side_apply(tmp_path: Path) -> None
 
     assert ok
     assert msg == "ConfigMap 'profiles' created"
-    assert (
-        (tmp_path / "profiles.yaml")
-        .read_text(encoding="utf-8")
-        .startswith("apiVersion: v1")
-    )
+    manifest = (tmp_path / "profiles.yaml").read_text(encoding="utf-8")
+    assert manifest.startswith("apiVersion: v1")
+    assert yaml.safe_load(manifest)["metadata"] == {
+        "name": "profiles",
+        "labels": {"app.kubernetes.io/managed-by": "llm-d-benchmark"},
+    }
     assert cmd.kube_calls[0] == (
         (
             "create",
